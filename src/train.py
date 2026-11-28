@@ -2,6 +2,7 @@
 
     python -m src.train                      # SmallCNN, configs/default.yaml
     python -m src.train --model resnet18
+    python -m src.train --track --run-name smallcnn_repro   # reproduction run, tracked live in MLflow
 
 Requirements (from the project spec):
   - Adam, binary cross-entropy, and batch size / epochs / lr from the config. Fixed seed.
@@ -47,12 +48,17 @@ def main() -> None:
         default=None,
         help="overrides train.model in the config",
     )
+    ap.add_argument("--run-name", default=None,
+                    help="output name (results/<run-name>_*); use a new name so official results are never overwritten")
+    ap.add_argument("--track", action="store_true", help="log this run live to MLflow (src/live_tracking.py)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
 
     if args.model:
         cfg["train"]["model"] = args.model
+    if args.run_name:
+        cfg["train"]["run_name"] = args.run_name
 
     model_name = cfg["train"]["model"]
     run_name = cfg["train"].get("run_name", model_name)   # output file names; "smallcnn_aug" for the augmentation run
@@ -69,6 +75,11 @@ def main() -> None:
         encoding="utf-8",
     ) as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
+
+    tracker = None
+    if args.track:
+        from src.live_tracking import LiveTracker
+        tracker = LiveTracker(cfg, run_name, results_dir / f"{run_name}_config.yaml")
 
     print(f"[train model={model_name} run={run_name}] device={device} seed={cfg['seed']} "
           f"augment={'on' if augment else 'off'}")
@@ -143,6 +154,8 @@ def main() -> None:
             }
         )
         save_json(history, history_path)
+        if tracker:
+            tracker.log_epoch(epoch, history["epochs"][-1])
 
         print(
             f"[epoch {epoch:02d}/{max_epochs}] "
@@ -177,6 +190,8 @@ def main() -> None:
             )
             break
 
+    if tracker:
+        tracker.finish(best_epoch, best_val_auc, history_path)
     print(
         f"Training complete. Best validation AUC={best_val_auc:.6f} "
         f"at epoch {best_epoch}."

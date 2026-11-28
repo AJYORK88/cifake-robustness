@@ -66,7 +66,7 @@ Get the zip one of three ways and save it as `data\cifake.zip`:
 
 ```powershell
 New-Item -ItemType Directory -Force data\raw | Out-Null
-tar -xf data\cifake.zip -C data\raw    # about 2 minutes; much faster than Expand-Archive
+tar -xf data\cifake.zip -C data\raw    # about 2 minutes; run in PowerShell (Git Bash's tar cannot open .zip)
 python -m src.dataset --check          # expect 50000 / 50000 / 10000 / 10000 and both split files "OK"
 python -m pytest                       # all tests should pass
 ```
@@ -99,6 +99,8 @@ python -m src.baseline --corrupt all
 # 2. SmallCNN and the augmentation experiment (15 epochs each)                              (~35 min each)
 python -m src.train
 python -m src.train --config configs/smallcnn_aug.yaml
+#    optional: --track logs a run live to MLflow; use --run-name so official results are not overwritten:
+#    python -m src.train --track --run-name smallcnn_repro
 
 # 3. Frozen ResNet18: caches backbone features once, trains the linear head, scores val    (~2-3 h)
 python -m src.resnet_head
@@ -132,7 +134,8 @@ foreach ($m in "smallcnn", "smallcnn_aug") {
 python -m src.resnet_head --split test
 ```
 
-Every printed line names the model, split and corruption. Outputs in `results/`:
+Every printed line names the model, split and corruption. Experiment tracking: `python -m src.track` imports
+all runs into MLflow; then run `mlflow ui` and choose **Model training**. Outputs in `results/`:
 
 | File | Contents |
 |---|---|
@@ -165,6 +168,8 @@ through Gradio's servers).
   differ slightly in the last digits.
 - Each training run saves its exact config next to its checkpoint, and every reported number traces to a
   committed JSON file in `results/`.
+- A clean-environment check (fresh clone, fresh venv, the steps above) reproduced the baseline's validation
+  metrics and all 15 SmallCNN training epochs exactly on the same CPU machine.
 
 ## Repository layout
 
