@@ -131,22 +131,22 @@ def make(split: str = "val", max_per_row: int = 6):
             p_blur_aug = float(p_fake[aug_model_idx, sample, 1])
 
             ax_clean.imshow(np.clip(image_clean, 0.0, 1.0), interpolation="nearest")
-            ax_clean.set_title(f"Clean\nP(FAKE): {p_clean_base:.4f}", fontsize=8, pad=16)
+            ax_clean.set_title(f"SmallCNN: {p_clean_base:.2f}", fontsize=8, pad=16)
             for spine in ax_clean.spines.values():
                 spine.set_visible(True)
                 spine.set_color("#1F77B4")
                 spine.set_linewidth(1.5)
 
-            ax_blur.imshow(np.clip(image_blur, 0.0, 5.0), interpolation="nearest")
-            ax_blur.set_title(f"Blur\nP(FAKE): {p_blur_base:.4f}", fontsize=8, pad=16)
+            ax_blur.imshow(np.clip(image_blur, 0.0, 1.0), interpolation="nearest")
+            ax_blur.set_title(f"SmallCNN: {p_blur_base:.2f}\n+Aug: {p_blur_aug:.2f}", fontsize=8, pad=16)
             for spine in ax_blur.spines.values():
                 spine.set_visible(True)
                 spine.set_color("#2CA02C")
                 spine.set_linewidth(1.5)
 
             if c_idx == 0:
-                ax_clean.set_ylabel("SmallCNN", fontsize=9)
-                ax_blur.set_ylabel("SmallCNN+Aug", fontsize=9)
+                ax_clean.set_ylabel("Clean", fontsize=9)
+                ax_blur.set_ylabel("Blurred (σ=1)", fontsize=9)
 
 
 
