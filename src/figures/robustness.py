@@ -16,7 +16,7 @@ import numpy as np
 from src.figures import data
 
 
-def make(split: str = "val") -> None:
+def make(split: str = "test") -> None:
     """Make the robustness figure for the given split (val or test)."""
     data.apply_style()
     #raise NotImplementedError("robustness")
@@ -55,13 +55,13 @@ def make(split: str = "val") -> None:
 
 
     split_name = data.split_label(split)
-    ax.set_title(f"Robustness of {split_name} Set")
+    ax.set_title(f"Test ROC-AUC Under Each Corruption")
     ax.set_ylabel("ROC-AUC")
     ax.set_xticks(x)
     ax.set_xticklabels([data.CONDITION_LABELS[condition] for condition in conditions])
     ax.set_ylim(0.5, 1.08)
     ax.grid(axis="y", linestyle="--", alpha=0.7)
-    ax.legend(loc="lower left", fontsize=10)    
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=10, ncols=4)
 
     #fig.text(0.1, 0.1, f"Data Split: {split_name}, Metric: ROC-AUC", fontsize=10, color="#444444")
 

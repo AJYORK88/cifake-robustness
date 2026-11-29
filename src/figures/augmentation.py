@@ -15,7 +15,7 @@ import numpy as np
 from src.figures import data
 
 
-def make(split: str = "val"):
+def make(split: str = "test"):
     #raise NotImplementedError("augmentation")
     data.apply_style()
 
@@ -51,8 +51,7 @@ def make(split: str = "val"):
     ax.set_xticks(x)
     ax.set_xticklabels([data.CONDITION_LABELS[condition] for condition in conditions])
     ax.set_ylim(0.5, 1.08)
-    ax.legend(loc="lower left", fontsize=10)    
-
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=10, ncols=4)
    # fig.text(0.1, 0.1, f"Data Split: {split_name}, Metric: ROC-AUC", fontsize=10, color="#444444")  
 
     fig.tight_layout()  # Adjust layout to make room for the caption
