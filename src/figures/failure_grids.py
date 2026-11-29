@@ -10,10 +10,32 @@ Caption in the report must state the split and the metric.
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
+import numpy as np
 from PIL import Image
 
 from src.figures import data
 
+#added find_model to find the matching model in the data.MODELS list, since the model names in the failure_cases payload may not match exactly
+def find_model(models_arr, target: tuple[str, ...], fallback_idx: int) -> int:
+    """Find the index of the model in models_arr that matches the target tuple, or return fallback_idx if not found."""
+    if models_arr is None:
+        return fallback_idx
+    for idx, model in enumerate(models_arr):
+        if tuple(str(model).lower().split("_")) == target:
+            return idx
+    return fallback_idx
+
+#sample count and group label checkers
+def _select_items(gc: dict, max_per_group: int) -> list[int]:
+    """Select up to max_per_group items from each group in the Grad-CAM data."""
+    n_per_group = len(gc["images"])
+    if "groups" in gc:
+        groups = [str(g).lower() for g in np.array(gc["groups"]).tolist()]
+        broken_by_corruption = [i for i, g in enumerate(groups) if "broken_by_corruption" in g or ("blur" in g and "miss" in g)]
+        if broken_by_corruption:
+            return broken_by_corruption[:max_per_group]
+    return list(range(min(n_per_group, max_per_group)))
+#if this doesn't work swap n_per_group and max_per_group in the return statement, but I think this is correct
 
 def _collect_items(payload: dict, limit: int = 6) -> list[dict]:
     """Extract up to `limit` image records from a failure_cases JSON payload."""
@@ -25,14 +47,13 @@ def _collect_items(payload: dict, limit: int = 6) -> list[dict]:
         # Prioritize fake/blur/miss groups first (clean hit -> blur miss fakes)
         priority = [
             k for k in groups
-            if any(w in k.lower() for w in ("fake", "blur", "miss", "flip"))
+            if any(w in k.lower() for w in ("broken", "fake", "blur", "miss", "flip"))
         ]
         ordered = priority + [k for k in groups if k not in priority]
 
         out: list[dict] = []
         for k in ordered:
-            rows = groups.get(k) or []
-            for row in rows:
+            for row in groups.get(k) or []:
                 if isinstance(row, dict) and row.get("path"):
                     out.append(row)
                     if len(out) >= limit:
@@ -48,82 +69,141 @@ def _collect_items(payload: dict, limit: int = 6) -> list[dict]:
     return []
 
 
-def _cell_label(item: dict) -> str:
+def _cell_label(item: dict) -> float | None:
     """Format short ground-truth / score text above each image tile."""
-    label = ""
-    for k in ("true_label", "label", "class_name", "ground_truth", "y_true"):
-        if k in item and item[k] is not None:
-            label = str(item[k]).upper()
-            break
-
-    score = None
     for k in ("prob_fake", "fake_prob", "p_fake", "score", "prob", "y_score"):
-        v = item.get(k)
-        if isinstance(v, (int, float)):
-            score = v
-            break
+        if isinstance(item.get(k), (int, float)):
+            return float(item.get(k))
+    return None
 
-    if label and score is not None:
-        return f"{label} ({score:.2f})"
-    if label:
-        return label
-    if score is not None:
-        return f"p={score:.2f}"
-    return "sample"
 
 
 def make(split: str = "val", max_per_row: int = 6):
     """Build qualitative blur failure grid comparing smallcnn and smallcnn_aug."""
-    fc_base = data.failure_cases("smallcnn", "blur")
-    fc_aug = data.failure_cases("smallcnn_aug", "blur")
+    data.apply_style()
 
-    base_items = _collect_items(fc_base, limit=max_per_row)
-    aug_items = _collect_items(fc_aug, limit=max_per_row)
+    gc = data.gradcam("blur", "fake")
 
-    cols = max(len(base_items), len(aug_items), 1)
-    fig, axes = plt.subplots(2, cols, figsize=(2.1 * cols, 4.8), dpi=300)
-    if cols == 1:
-        axes = axes.reshape(2, 1)
+    split_name = "Validation" if split == "val" else "Test"
 
-    rows = [
-        (0, base_items, "SmallCNN (blur)", "#1F77B4"),
-        (1, aug_items, "SmallCNN + Aug (blur)", "#2CA02C"),
-    ]
+    if "images" in gc and "p_fake" in gc:
+        images = np.array(gc["images"])
+        p_fake = np.array(gc["p_fake"])
 
-    for r_idx, items, row_label, color in rows:
-        for c_idx in range(cols):
-            ax = axes[r_idx, c_idx]
-            ax.set_xticks([])
-            ax.set_yticks([])
+        items = _select_items(gc, max_per_row)
+        col = max(len(items), 1)
+
+        models_arr = gc["models"] if "models" in gc else None
+        base_model_idx = find_model(models_arr, ("smallcnn",), 0)
+        aug_model_idx = find_model(models_arr, ("aug",), min(1, p_fake.shape[0] - 1))
+
+
+        fig, axes = plt.subplots(2, col, figsize=(2.2 * col, 5.0), dpi=300)
+        if col == 1:
+            axes = axes.reshape(2, 1)
+
+        for c_idx in range(col):
+            ax_clean = axes[0, c_idx]
+            ax_blur = axes[1, c_idx]
+            ax_clean.set_xticks([])
+            ax_clean.set_yticks([])
+            ax_blur.set_xticks([])
+            ax_blur.set_yticks([])
 
             if c_idx >= len(items):
-                ax.axis("off")
+                ax_clean.axis("off")
+                ax_blur.axis("off")
                 continue
 
-            img_path = data.image_path(items[c_idx]["path"])
-            with Image.open(img_path) as im:
-                ax.imshow(im.convert("RGB"), interpolation="nearest")
+            sample = items[c_idx]
+            image_clean = np.array(images[sample, 0], dtype=np.float32)
 
-            ax.set_title(_cell_label(items[c_idx]), fontsize=8)
-            for spine in ax.spines.values():
+            if image_clean.max() > 1.0:
+                image_clean = image_clean / 255.0
+
+            image_blur = np.array(images[sample, 1], dtype=np.float32)
+            if image_blur.max() > 1.0:
+                image_blur = image_blur / 255.0
+
+            #predicts probability of being fake for each model and gets baseline for first 2 the augmented for last
+            p_clean_base = float(p_fake[base_model_idx, sample, 0])
+            p_blur_base = float(p_fake[base_model_idx, sample, 1])
+            p_blur_aug = float(p_fake[aug_model_idx, sample, 1])
+
+            ax_clean.imshow(np.clip(image_clean, 0.0, 1.0), interpolation="nearest")
+            ax_clean.set_title(f"Clean\nP(FAKE): {p_clean_base:.4f}", fontsize=8, pad=16)
+            for spine in ax_clean.spines.values():
                 spine.set_visible(True)
-                spine.set_color(color)
+                spine.set_color("#1F77B4")
+                spine.set_linewidth(1.5)
+
+            ax_blur.imshow(np.clip(image_blur, 0.0, 5.0), interpolation="nearest")
+            ax_blur.set_title(f"Blur\nP(FAKE): {p_blur_base:.4f}", fontsize=8, pad=16)
+            for spine in ax_blur.spines.values():
+                spine.set_visible(True)
+                spine.set_color("#2CA02C")
                 spine.set_linewidth(1.5)
 
             if c_idx == 0:
-                ax.set_ylabel(row_label, fontsize=8.5, fontweight="bold", color=color)
+                ax_clean.set_ylabel("SmallCNN", fontsize=9)
+                ax_blur.set_ylabel("SmallCNN+Aug", fontsize=9)
 
-    split_name = "Validation" if split == "val" else "Test"
-    fig.suptitle(f"Blur Failure Examples: SmallCNN vs. Augmented ({split_name} Split)")
-    fig.text(
-        0.01,
-        0.01,
-        f"Split: {split_name} | Metric: ROC-AUC (blur failure cases; nearest-neighbor pixel view).",
-        fontsize=8,
-        color="#444444",
+
+
+
+            fig.suptitle(f"Blur Failure Examples: SmallCNN vs. Augmented ({split_name} Split)")
+            fig.text(0.01, 0.01, f"Split: {split_name} | Corruption: Gaussian Blur | Metric: P(FAKE)", fontsize=9, color="#444444")
+
+    else:
+        failure_case_base = data.failure_cases("smallcnn", "blur")
+        failure_case_aug = data.failure_cases("smallcnn_aug", "blur")
+        items_base = _collect_items(failure_case_base, limit=max_per_row)
+        items_aug = _collect_items(failure_case_aug, limit=max_per_row)
+
+        col = max(len(items_base), len(items_aug), 1)
+        fig, axes = plt.subplots(2, col, figsize=(2.2 * col, 5.0), dpi=300)
+        if col == 1:
+            axes = axes.reshape(2, 1)
+
+
+        rows = [("SmallCNN", items_base), ("SmallCNN+Aug", items_aug)]
+
+        for r_idx, (label, items) in enumerate(rows):
+            for c_idx in range(col):
+                ax = axes[r_idx, c_idx]
+                ax.set_xticks([])
+                ax.set_yticks([])
+
+                if c_idx >= len(items):
+                    ax.axis("off")
+                    continue
+
+                sample = items[c_idx]
+                image_path = data.image_path(sample["path"])
+                image = np.array(Image.open(image_path).convert("RGB"), dtype=np.float32) / 255.0
+
+                ax.imshow(image, interpolation="nearest")
+                p_fake_score = _cell_label(sample)
+                if p_fake_score is not None:
+                    ax.set_title(f"P(FAKE): {p_fake_score:.3f}", fontsize=8, pad=16)
+                for spine in ax.spines.values():
+                    spine.set_visible(True)
+                    spine.set_color("#1F77B4")
+                    spine.set_linewidth(1.5)
+
+            axes[r_idx, 0].set_ylabel(label, fontsize=9)
+
+        fig.suptitle(f"Blur Failure Examples: SmallCNN vs. Augmented ({split_name} Split)")
+        fig.text(0.01, 0.01, f"Split: {split_name} | Corruption: Gaussian Blur | Metric: P(FAKE)", fontsize=9, color="#444444")
+
+    fig.subplots_adjust(
+        left=0.07,
+        right=0.98,
+        bottom=0.10,
+        top=0.84,
+        hspace=0.38,
+        wspace=0.15,
     )
-
-    fig.tight_layout(rect=[0, 0.04, 1, 0.94])
     out_path = data.figure_path("failure_grids.png")
     fig.savefig(out_path)
     plt.close(fig)
