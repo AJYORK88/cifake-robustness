@@ -8,7 +8,8 @@ heatmap overlaid and its P(FAKE) in the title. The written explanation is what e
 Save: data.figure_path("gradcam.png") and return that path.
 Caption in the report must state the split (validation), the corruption, and which decision is explained.
 """
-
+#To make graph
+#python -m src.figures gradcam
 from __future__ import annotations
 
 from src.figures import data
@@ -17,8 +18,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-#Used AI for like half of this code :(
-#missing smallcnn_best.pt and smallcnn_aug_best.pt in results folder, so i cannot run this code to check if it works
 
 def _load_rgb(path: str) -> np.ndarray:
     """Load an image from the dataset and return it as a (32, 32, 3) RGB array."""
@@ -26,14 +25,15 @@ def _load_rgb(path: str) -> np.ndarray:
         return np.array(img.convert("RGB"), dtype=np.float32) / 255.0  # normalize to [0, 1]
 
 
+#Unindented the following functions to be at the same level as _load_rgb, since they are helper functions for the make function
 def _normalize_cam(cam: np.ndarray) -> np.ndarray:
     arr=np.array(cam, dtype=np.float32)
     if arr.ndim == 3:
       arr = np.squeeze(arr)
-      vmin, vmax = float(np.min(arr)), float(np.max(arr))
-      if vmax > vmin:
-          return (arr - vmin) / (vmax - vmin)
-      return np.zeros_like(arr)
+    vmin, vmax = float(np.min(arr)), float(np.max(arr))
+    if vmax > vmin:
+        return (arr - vmin) / (vmax - vmin)
+    return np.zeros_like(arr)
 
 
 def _overlay_cam(ax, image: np.ndarray, cam: np.ndarray, title: str) -> None:
