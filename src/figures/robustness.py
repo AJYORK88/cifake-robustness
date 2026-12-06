@@ -1,4 +1,5 @@
-"""Main result: validation ROC-AUC under each test-time corruption, for each model.
+"""Main result: test-set ROC-AUC under each test-time corruption, for each model (make(split="val") gives the
+validation version).
 
 Data: data.eval_metrics(model, corrupt)["roc_auc"] for model in data.MODELS (skip any not yet run) and corrupt in data.CONDITIONS.
 Save: data.figure_path("robustness.png") and return that path.

@@ -1,4 +1,6 @@
-"""Test-time corruptions. Functions only. These are never applied to the training split.
+"""Image corruptions. Functions only. In the main experiments these are applied only at test time (validation
+and test images); the augmentation experiment also applies JPEG and blur to training images through TrainAugment
+(below, configs/smallcnn_aug.yaml).
 
 Contract for every corruption function: take a 32x32 PIL RGB image and return a 32x32 PIL RGB image.
 Parameter values come from configs/default.yaml under `corruptions:`.

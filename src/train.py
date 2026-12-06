@@ -10,7 +10,8 @@ Requirements (from the project spec):
   - Save the best checkpoint to results/<model>_best.pt, in the format documented in src/inference.py
     (evaluate.py depends on that format).
   - Log the train loss and val AUC for every epoch to results/<model>_history.json.
-  - Never use the test split. Never apply corruptions to training data.
+  - Never use the test split. Training images are corrupted only when the config has `train.augment`
+    (the augmentation experiment, configs/smallcnn_aug.yaml); the main experiments train on clean images.
 
 Shared helpers you can use: src.dataset.build_loader, src.model.build_model,
 src.inference.predict_scores / save_checkpoint, src.metrics.compute_metrics / save_json.

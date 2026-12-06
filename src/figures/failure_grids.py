@@ -1,6 +1,8 @@
-"""Qualitative analysis: example images per group (correct, false positive, missed fake, broken by corruption), with their P(FAKE).
+"""Qualitative analysis: validation fakes that SmallCNN catches when clean but misses when blurred. Each column shows
+one image clean (top) and blurred (bottom), with SmallCNN's P(FAKE) and, on the blurred image, the augmented model's P(FAKE).
 
-Data: data.failure_cases("smallcnn", "blur") (and "smallcnn_aug" for before/after); images via data.image_path(record["path"]). For broken_by_corruption, show the clean image beside its corrupted version (src.corrupt.get_corruption).
+Data: the "broken_by_corruption" images saved by src.gradcam (data.gradcam("blur", "fake")). Only if those Grad-CAM
+results are missing does it fall back to data.failure_cases("smallcnn", "blur") and data.failure_cases("smallcnn_aug", "blur").
 Save: data.figure_path("failure_grids.png") and return that path.
 Caption in the report must state the split and the metric.
 """
