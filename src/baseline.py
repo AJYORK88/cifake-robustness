@@ -6,8 +6,11 @@
     python -m src.baseline --split test --corrupt all # FINAL REPORTING ONLY: official test set
 
 Requirements (from the project spec):
-  - Features: 32-bin RGB color histograms, local binary patterns, and high-frequency energy
-    (FFT or DCT magnitude in the upper frequencies). Parameters are in the config under `baseline:`.
+  - Features (108 per image): 96 color features (a 32-bin histogram of each RGB channel, as fractions of
+    pixels), 10 texture features (a histogram of uniform local binary patterns on the grayscale image,
+    8 neighbors at radius 1), and 2 frequency features from the 2D Fourier power spectrum of the grayscale
+    image (the share of non-constant spectral energy above half the maximum radial frequency, and the log
+    of that high-frequency energy). Parameters are in the config under `baseline:`.
   - Fit the scaler and the classifier on the TRAIN split only. Report on VAL.
   - Report ROC-AUC, accuracy, macro-F1, and real-image FPR, using src.metrics so the numbers
     are defined the same way as for the CNNs.
