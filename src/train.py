@@ -13,8 +13,6 @@ Requirements (from the project spec):
   - Never use the test split. Training images are corrupted only when the config has `train.augment`
     (the augmentation experiment, configs/smallcnn_aug.yaml); the main experiments train on clean images.
 
-Shared helpers you can use: src.dataset.build_loader, src.model.build_model,
-src.inference.predict_scores / save_checkpoint, src.metrics.compute_metrics / save_json.
 
 STATUS: implemented.
 """

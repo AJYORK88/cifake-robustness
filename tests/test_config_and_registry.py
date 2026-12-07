@@ -1,5 +1,4 @@
-"""Config sanity + plumbing. Includes ready-made acceptance tests for the TODO stubs:
-they SKIP while a stub raises NotImplementedError and start enforcing once implemented."""
+"""Config sanity + plumbing. Includes acceptance tests for the corruptions and models."""
 
 import numpy as np
 import pytest

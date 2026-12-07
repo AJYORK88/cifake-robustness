@@ -12,7 +12,7 @@ Implementation notes (cite these choices in the report):
   - downsample_upsample: Pillow resize down by `factor`, then back up, using the same filter both
     ways. Pillow's resize is antialiased when shrinking.
 
-STATUS: implemented.
+
 """
 
 from __future__ import annotations

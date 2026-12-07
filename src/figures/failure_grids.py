@@ -4,7 +4,6 @@ one image clean (top) and blurred (bottom), with SmallCNN's P(FAKE) and, on the 
 Data: the "broken_by_corruption" images saved by src.gradcam (data.gradcam("blur", "fake")). Only if those Grad-CAM
 results are missing does it fall back to data.failure_cases("smallcnn", "blur") and data.failure_cases("smallcnn_aug", "blur").
 Save: data.figure_path("failure_grids.png") and return that path.
-Caption in the report must state the split and the metric.
 """
 #To make graph
 #python -m src.figures failure_grids
@@ -127,7 +126,7 @@ def make(split: str = "val", max_per_row: int = 6):
             if image_blur.max() > 1.0:
                 image_blur = image_blur / 255.0
 
-            #predicts probability of being fake for each model and gets baseline for first 2 the augmented for last
+            #P(FAKE) : original smallCNN on clean and blurred, augmented smallCNN on blurred
             p_clean_base = float(p_fake[base_model_idx, sample, 0])
             p_blur_base = float(p_fake[base_model_idx, sample, 1])
             p_blur_aug = float(p_fake[aug_model_idx, sample, 1])

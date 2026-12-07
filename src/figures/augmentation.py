@@ -2,7 +2,6 @@
 
 Data: data.eval_metrics("smallcnn", c) and data.eval_metrics("smallcnn_aug", c) for c in data.CONDITIONS (roc_auc, and optionally miss_rate_fake).
 Save: data.figure_path("augmentation.png") and return that path.
-Caption in the report must state the split and the metric.
 """
 #To make graph
 #python -m src.figures augmentation
@@ -16,7 +15,7 @@ from src.figures import data
 
 
 def make(split: str = "test"):
-    #raise NotImplementedError("augmentation")
+    
     data.apply_style()
 
     models = ["smallcnn", "smallcnn_aug"]

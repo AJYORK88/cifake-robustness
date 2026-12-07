@@ -1,13 +1,12 @@
 """Models. Both output ONE LOGIT per image, shape (N,). They are trained with BCEWithLogitsLoss.
 
-STATUS: build_model() is implemented (shared plumbing used by train.py / evaluate.py).
-        SmallCNN is implemented.
-        FrozenResNet18 is implemented.
 """
 
 from __future__ import annotations
 
 import torch
+
+#dont know if these work but leaving in case!
 from torch import nn
 from torchvision import models
 
@@ -16,7 +15,7 @@ class SmallCNN(nn.Module):
     """Small CNN trained from scratch.
 
     Requirements (from the project spec):
-      - Three conv blocks with 3x3 kernels, ReLU, batch norm, and max-pooling.
+      - Three conv blocks with 3x3 convulation, batch norm, ReLu, and Max-Pooling.
       - Channel widths from the config: [32, 64, 128].
       - Then global average pooling, dropout (p from config), and a linear head to one logit.
       - Input (N, 3, 32, 32) floats in [0, 1]. Output (N,) logits.
@@ -89,10 +88,10 @@ class FrozenResNet18(nn.Module):
         else:
             weights_enum = weights
 
-        #this will load the resnet18 model with the specified weights
+        # Load the ResNet18 model with the specified weights
         self.resnet = models.resnet18(weights=weights_enum)
 
-       # Replace the classification head with a linear layer producing one logit
+       # Replace the classification head with a linear layer producing one logit?
         in_features = self.resnet.fc.in_features
         self.resnet.fc = nn.Linear(in_features, 1)
 
@@ -101,7 +100,7 @@ class FrozenResNet18(nn.Module):
             for name, param in self.resnet.named_parameters():
                 if not name.startswith("fc."):
                     param.requires_grad = False
-            # Set backbone to eval mode initially
+           
             self.resnet.eval()
 
     def train(self, mode: bool = True):
@@ -116,13 +115,12 @@ class FrozenResNet18(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         
         if x.shape[-1] != self.input_size or x.shape[-2] != self.input_size:
-            x = nn.functional.interpolate(
-                x, size=(self.input_size, self.input_size), mode="bilinear", align_corners=False
-            )
+            x = nn.functional.interpolate(x, size=(self.input_size, self.input_size), mode="bilinear", align_corners=False)
 
         #this will normalize the input images using ImageNet mean and std
         mean = torch.tensor([0.485, 0.456, 0.406], device=x.device).view(1, 3, 1, 1)
         std = torch.tensor([0.229, 0.224, 0.225], device=x.device).view(1, 3, 1, 1)
+
         x = (x - mean) / std
 
         
@@ -138,7 +136,9 @@ def build_model(name: str, cfg: dict) -> nn.Module:
     if name == "smallcnn":
         m = cfg["model"]["smallcnn"]
         return SmallCNN(m["channels"], m["kernel_size"], m["dropout"])
+    
     if name == "resnet18":
         m = cfg["model"]["resnet18"]
         return FrozenResNet18(m["weights"], m["input_size"], m["freeze_backbone"])
+    
     raise ValueError(f"Unknown model {name!r}; choose from {MODEL_NAMES}")

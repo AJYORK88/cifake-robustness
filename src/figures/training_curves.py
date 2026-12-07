@@ -2,7 +2,6 @@
 
 Data: data.history("smallcnn"), data.history("smallcnn_aug") and, if present, data.history("resnet18").
 Save: data.figure_path("training_curves.png") and return that path.
-Caption in the report must state the split and the metric.
 """
 
 from __future__ import annotations
@@ -32,7 +31,6 @@ def extract_history(history, candidates: tuple[str, ...]) -> list[float] | None:
     return None
 
 def make():
-    #raise NotImplementedError("training_curves")
     data.apply_style()
 
     candidate_models = ("smallcnn", "smallcnn_aug", "resnet18")

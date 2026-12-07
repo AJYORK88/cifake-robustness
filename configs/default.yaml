@@ -1,5 +1,5 @@
 # Default experiment configuration. Every script reads this file (--config).
-# Copy it (e.g. configs/resnet18.yaml) for a new experiment instead of editing
+# Copy it (e.g. configs/smallcnn_aug.yaml) for a new experiment instead of editing
 # values in code, so every reported result traces back to a config file.
 #
 # YAML gotcha: write floats with a dot (1.0e-3). PyYAML parses "1e-3" as a STRING.
