@@ -192,7 +192,7 @@ src/train_vs_val.py         memorization check
 src/failure_cases.py        selects success/failure examples (no plotting)
 src/gradcam.py              Grad-CAM heatmaps (no plotting)
 src/demo.py                 Gradio demo
-src/track.py                Imports saved should run into MLflow
+src/track.py                imports saved runs into MLflow
 src/live_tracking.py        live MLflow logging for train.py --track
 src/figures/                figure code: one make() per figure; python -m src.figures
 tests/                      pytest suite

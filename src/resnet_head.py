@@ -6,8 +6,8 @@
 Why this exists: FrozenResNet18's backbone never changes, so its 512-number output for an image is the same
 every epoch. Training through train.py recomputes it for every image every epoch (~100 min per epoch on our
 CPU). Here each image goes through the backbone ONCE; the features are saved, and only the 513-parameter
-linear head is trained on them. The resulting predictions match the full model w/in 1e-3.
-This file checks that on real images.
+linear head is trained on them. The resulting predictions match the full model to within 1e-4; this file checks
+that on real images.
 
 Head training mirrors train.py exactly: Adam, learning rate, batch size, max epochs, BCE-with-logits loss,
 and early stopping on validation ROC-AUC, all read from the config.

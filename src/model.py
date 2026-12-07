@@ -1,12 +1,8 @@
-"""Models. Both output ONE LOGIT per image, shape (N,). They are trained with BCEWithLogitsLoss.
-
-"""
+"""Models. Both output ONE LOGIT per image, shape (N,). They are trained with BCEWithLogitsLoss."""
 
 from __future__ import annotations
 
 import torch
-
-#dont know if these work but leaving in case!
 from torch import nn
 from torchvision import models
 
@@ -15,7 +11,7 @@ class SmallCNN(nn.Module):
     """Small CNN trained from scratch.
 
     Requirements (from the project spec):
-      - Three conv blocks with 3x3 convulation, batch norm, ReLu, and Max-Pooling.
+      - Three conv blocks, each a 3x3 convolution, batch norm, ReLU, and max-pooling.
       - Channel widths from the config: [32, 64, 128].
       - Then global average pooling, dropout (p from config), and a linear head to one logit.
       - Input (N, 3, 32, 32) floats in [0, 1]. Output (N,) logits.
@@ -91,7 +87,7 @@ class FrozenResNet18(nn.Module):
         # Load the ResNet18 model with the specified weights
         self.resnet = models.resnet18(weights=weights_enum)
 
-       # Replace the classification head with a linear layer producing one logit?
+       # Replace the classification head with a linear layer producing one logit
         in_features = self.resnet.fc.in_features
         self.resnet.fc = nn.Linear(in_features, 1)
 

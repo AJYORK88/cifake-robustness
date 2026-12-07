@@ -36,7 +36,6 @@ def _select_items(gc: dict, max_per_group: int) -> list[int]:
         if broken_by_corruption:
             return broken_by_corruption[:max_per_group]
     return list(range(min(n_per_group, max_per_group)))
-#if this doesn't work swap n_per_group and max_per_group in the return statement, but I think this is correct
 
 def _collect_items(payload: dict, limit: int = 6) -> list[dict]:
     """Extract up to `limit` image records from a failure_cases JSON payload."""

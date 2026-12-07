@@ -3,10 +3,7 @@
 Data: data.gradcam("blur", "fake") returns the arrays saved by src.gradcam:
   images (n, 2, 32, 32, 3) uint8 [clean, corrupted]; cams (models, n, 2, 32, 32) in [0, 1];
   p_fake (models, n, 2); models, conditions, groups, paths, labels.
-Suggested: for a few "broken_by_corruption" images, show each image clean and corrupted with each model's
-heatmap overlaid and its P(FAKE) in the title. The written explanation is what earns the bonus.
 Save: data.figure_path("gradcam.png") and return that path.
-Caption in the report must state the split (validation), the corruption, and which decision is explained.
 """
 #To make graph
 #python -m src.figures gradcam
@@ -18,12 +15,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 
-
 def _load_rgb(path: str) -> np.ndarray:
     """Load an image from the dataset and return it as a (32, 32, 3) RGB array."""
     with Image.open(data.image_path(path)) as img:
         return np.array(img.convert("RGB"), dtype=np.float32) / 255.0  # normalize to [0, 1]
-
 
 #Unindented the following functions to be at the same level as _load_rgb, since they are helper functions for the make function
 def _normalize_cam(cam: np.ndarray) -> np.ndarray:
@@ -36,7 +31,6 @@ def _normalize_cam(cam: np.ndarray) -> np.ndarray:
         return (arr - vmin) / (vmax - vmin)
     return np.zeros_like(arr, dtype=np.float32)
 
-
 def _overlay_cam(ax, image: np.ndarray, cam: np.ndarray, title: str) -> None:
     """Overlay a Grad-CAM heatmap on an image and display it on the given axis."""
     ax.imshow(image, interpolation="nearest")
@@ -46,7 +40,6 @@ def _overlay_cam(ax, image: np.ndarray, cam: np.ndarray, title: str) -> None:
     ax.set_title(title, fontsize=8)
     ax.set_xticks([])
     ax.set_yticks([])
-
 
 def make(split: str = "val", max_rows: int = 4):
     """Make the Grad-CAM figure for the given split (val or test)."""
@@ -63,18 +56,8 @@ def make(split: str = "val", max_rows: int = 4):
     broken_by_corruption_indices = [i for i, g in enumerate(group_labels) if g =="broken_by_corruption" ]
     if not broken_by_corruption_indices:
         raise ValueError("No 'broken_by_corruption' images found in Grad-CAM data.")
-    #clean_paths = gc_data.get("clean_paths", gc_data.get("paths", []))
-    #blur_paths = gc_data.get("blur_paths", clean_paths)
 
     gc_blur = data.gradcam("blur", "fake")
-
-    #p_clean_base = gc_blur.get("p_fake_clean_smallcnn", gc_blur.get("prob_clean_smallcnn", np.zeros(len(clean_paths))))
-    #p_blur_base = gc_blur.get("p_fake_blur_smallcnn", gc_blur.get("prob_blur_smallcnn", np.zeros(len(blur_paths))))
-    #p_blur_aug = gc_blur.get("p_fake_blur_smallcnn_aug", gc_blur.get("prob_blur_smallcnn_aug", np.zeros(len(blur_paths))))
-
-    #cam_clean_base = gc_blur.get("cam_clean_smallcnn", np.zeros((len(clean_paths), 8, 8)))
-    #cam_blur_base = gc_blur.get("cam_blur_smallcnn", np.zeros((len(blur_paths), 8, 8)))
-    #cam_blur_aug = gc_blur.get("cam_blur_smallcnn_aug", np.zeros((len(blur_paths), 8, 8)))
 
     row_indices = broken_by_corruption_indices[:max_rows]
     n_rows = len(row_indices)

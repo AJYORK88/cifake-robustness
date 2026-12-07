@@ -29,7 +29,6 @@ def _flatten_params(d: dict[str, Any], prefix: str = "") -> dict[str, str]:
             flat[f"{prefix}{k}"] = str(v)
     return flat
 
-#Go back and check this if any errors
 def _load_yaml_if_exists(path: Path) -> dict[str, Any]:
     """Load a YAML file if it exists, otherwise return an empty dict."""
     if path.exists():

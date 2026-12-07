@@ -41,8 +41,6 @@ def make(split: str = "test"):
     if "resample" in conditions:
         resample_idx = conditions.index("resample")
         ax.axvspan(resample_idx - 0.5, resample_idx + 0.5, color="#FFF3CD", alpha=0.35, zorder=0, label='Unseen Corruption')
-        #ax.annotate('Unseen Corruption', xy=(resample_idx, 0.55), xytext=(resample_idx + 0.5, 0.55),
-                        #arrowprops=dict(facecolor='black', shrink=0.05), fontsize=9, color="#444444")
 
     split_name = data.split_label(split)
     ax.set_title(f"Effect of Augmentation on {split_name} Set")
@@ -51,7 +49,6 @@ def make(split: str = "test"):
     ax.set_xticklabels([data.CONDITION_LABELS[condition] for condition in conditions])
     ax.set_ylim(0.5, 1.08)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), fontsize=10, ncols=4)
-   # fig.text(0.1, 0.1, f"Data Split: {split_name}, Metric: ROC-AUC", fontsize=10, color="#444444")  
 
     fig.tight_layout()  # Adjust layout to make room for the caption
     out_path = data.figure_path("augmentation.png")

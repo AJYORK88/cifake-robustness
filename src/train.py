@@ -12,9 +12,6 @@ Requirements (from the project spec):
   - Log the train loss and val AUC for every epoch to results/<model>_history.json.
   - Never use the test split. Training images are corrupted only when the config has `train.augment`
     (the augmentation experiment, configs/smallcnn_aug.yaml); the main experiments train on clean images.
-
-
-STATUS: implemented.
 """
 
 from __future__ import annotations
